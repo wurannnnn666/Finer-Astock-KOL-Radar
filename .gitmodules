@@ -9,3 +9,6 @@
 [submodule "modules/Finer"]
 	path = modules/Finer
 	url = https://github.com/hongyuanzhou453/finer.git
+[submodule "modules/china-finance-rss"]
+	path = modules/china-finance-rss
+	url = https://github.com/yuxuan-made/china-finance-rss.git

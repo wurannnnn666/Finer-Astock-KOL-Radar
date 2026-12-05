@@ -15,6 +15,7 @@
 - 复用 A 股 `get_stock_data` 绑定发布日收盘快照。分钟级行情不可用时明确标记 `daily_close`，行情缺失保留空值。
 - TradingAgents `social` Analyst 查询 KOL 摘要；独立 `kol` Analyst 可选接入并将报告传递给研究、辩论、交易、组合管理和 Web/PDF 报告路径。
 - Horizon 从同一 SQLite 读取已确认 KOL source，由 Horizon 自己完成统一去重、评分和日报生成。
+- 财经快讯通过固定版本的 China Finance RSS Bridge 接入财联社、东方财富、同花顺、金十、华尔街见闻；Horizon 复用 RSS 管线，日报可与 GitHub、KOL 情报并列输出。
 - Obsidian 从 SQLite 幂等生成信号、作者、个股 MOC、Daily、复盘、Dataview 热度/买入加仓/风险集中面板和热点 Canvas。
 - 本机 Streamlit 控制台提供导入、信号审核、作者查询与同步操作。Obsidian 是知识浏览与复盘入口。
 
@@ -25,6 +26,7 @@ Finer-Astock-KOL-Radar/
   modules/Finer/                 # Finer 上游子模块
   modules/TradingAgents-astock/  # A 股 Agent 与 SQLite KOL 数据服务
   modules/Horizon/               # 多源采集和 KOL ContentItem source
+  modules/china-finance-rss/     # 固定提交的财经网站 RSS bridge
   docs/                          # 架构、运行、阶段状态
   scripts/                       # 本机启动与集成 smoke
 ```
@@ -59,6 +61,20 @@ tradingagents kol daily-run --phase intraday
 tradingagents kol daily-run --phase postmarket
 tradingagents kol sync-obsidian --full
 ```
+
+### 财经网站快讯（可选）
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\start-finance-rss.ps1
+```
+
+在 `modules/Horizon/data/config.example.json` 中已配置五个本机 RSS 源。首次运行将它复制为 `config.json`（或把 `财经快讯` 的五项合并到现有配置），启动 Horizon 后财经快讯会进入同一套去重、评分和日报，并可通过既有 Obsidian 输出浏览。上游健康状态：`http://127.0.0.1:8053/healthz?check=1`；停止服务：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\stop-finance-rss.ps1
+```
+
+Bridge 默认缓存 300 秒，属于分钟级准实时。上游服务绑定所有网络接口，建议仅在本机或受信任网络运行，不要公开暴露 8053 端口。上游接口失效时，以健康检查结果为准。
 
 `collect` 默认抓最近 24 小时、最多 100 条/作者，不下载媒体。`--download-media --asr` 使用 Spider 的 `download_work` 和 faster-whisper。Horizon 调度器可按 5–15 分钟频率调用 `daily-run --phase intraday`。
 

@@ -15,6 +15,9 @@ flowchart LR
     H --> J[TradingAgents social tools]
     H --> K[Horizon KOL ContentItem]
     H --> L[Obsidian projection]
+    M[China Finance RSS Bridge] --> N[Horizon RSS scraper]
+    N --> O[Horizon dedupe, score, digest]
+    O --> L
 ```
 
 ## Ownership
@@ -22,6 +25,7 @@ flowchart LR
 - `modules/Finer` supplies the pinned Finer schemas and deterministic F0–F5 canonical runner. The adapter creates a Finer `ContentEnvelope`, links source-text character ranges to `EvidenceSpan`, and persists the returned intent, policy, action, and evidence sidecars with the KOL signal.
 - `modules/TradingAgents-astock` owns A-share code/name resolution, importers, KOL SQLite storage, daily price binding, forward performance calculation, scoring, CLI, social tools, and Obsidian sync.
 - `modules/Horizon` reads confirmed `kol_signals` from SQLite and maps them to Horizon `ContentItem`. Its existing de-duplication, ranking, and digest pipeline remains in control.
+- `modules/china-finance-rss` is pinned to an upstream commit and exposes public finance news feeds as RSS. Horizon consumes the five local feeds through its built-in RSS scraper; the bridge does not duplicate Horizon's downstream pipeline.
 - SQLite is canonical. `OBSIDIAN_VAULT_PATH` selects the projection target. Re-running sync overwrites stable note paths.
 
 ## Signal Lifecycle

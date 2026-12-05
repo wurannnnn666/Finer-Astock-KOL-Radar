@@ -14,7 +14,7 @@ Acceptance: tests cover provider CSV parsing, price snapshots, 1/3/5/20-day outc
 
 ## Stage 3: TradingAgents And Horizon
 
-Implemented. `social` Agent calls existing KOL tools; the independent `kol` Analyst is available in `selected_analysts` and its report propagates through research, debate, trading, portfolio, CLI, Web, and PDF data paths. Horizon maps confirmed SQLite rows to its `ContentItem` schema and ignores unresolved/rejected records.
+Implemented. `social` Agent calls existing KOL tools; the independent `kol` Analyst is available in `selected_analysts` and its report propagates through research, debate, trading, portfolio, CLI, Web, and PDF data paths. Horizon maps confirmed SQLite rows to its `ContentItem` schema and ignores unresolved/rejected records. Optional China Finance RSS Bridge feeds add CLS, Eastmoney, THS, Jin10, and Wallstreetcn through Horizon's existing RSS pipeline.
 
 Acceptance: TradingAgents KOL and Horizon KOL source tests pass.
 
