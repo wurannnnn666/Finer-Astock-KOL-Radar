@@ -1,35 +1,29 @@
-# Roadmap
+# Implementation Stages
 
-## Stage A: 本机闭环
+## Stage 1: Source To SQLite
 
-- KOL 内容导入 SQLite。
-- 结构化信号抽取。
-- Obsidian 投影。
-- TradingAgents social analyst 接入。
-- Horizon KOL source 接入。
-- Streamlit 总控台可视化。
+Implemented. Douyin, CSV, JSONL, and text inputs normalize to `RawKolPost`; source URL plus content hash provide idempotence. Posts without a validated symbol persist in the review queue. Finer F0–F5 output and evidence spans persist in SQLite.
 
-状态：已完成。
+Acceptance: tests cover normalized imports, schema persistence, and a real deterministic Finer canonical TradeAction.
 
-## Stage B: 数据质量增强
+## Stage 2: Market And Scoring
 
-- 增加低置信度 review queue。
-- 增加作者样本量分层。
-- 增加 1/3/5/20 日信号表现跟踪。
-- 增加行情缺失和异常的 UI 提示。
+Implemented. Existing A-share name/code cache supports entity resolution. `get_stock_data` binds daily close, percent change, MA5/MA20 deviation, and explicit missing values. Scheduled pre/post-market CLI recalculates matured returns and sample-gated author scores.
 
-## Stage C: 更完整的研究工作台
+Acceptance: tests cover provider CSV parsing, price snapshots, 1/3/5/20-day outcomes, drawdown, excess return inputs, and fewer-than-10 sample behavior.
 
-- KOL 观点与价格走势联动图。
-- 个股信号时间线。
-- 作者画像页。
-- Horizon 日报结果回写 Obsidian。
-- 本机任务调度。
+## Stage 3: TradingAgents And Horizon
 
-## Stage D: 开源协作
+Implemented. `social` Agent calls existing KOL tools; the independent `kol` Analyst is available in `selected_analysts` and its report propagates through research, debate, trading, portfolio, CLI, Web, and PDF data paths. Horizon maps confirmed SQLite rows to its `ContentItem` schema and ignores unresolved/rejected records.
 
-- 补充贡献指南。
-- 拆分 good first issue。
-- 标注风险声明和合规边界。
-- 持续同步上游 fork。
+Acceptance: TradingAgents KOL and Horizon KOL source tests pass.
 
+## Stage 4: Obsidian Projection
+
+Implemented. Stable note paths generate author profiles, stock MOCs, signal notes, daily radar, review queue, settled reviews, Templater templates, and high-heat Canvas. Dataview panels cover today's heat-ranked hotspots, buy/add concentration, risk concentration, recent signals, stock timelines, author scores, and settled reviews.
+
+Acceptance: sync idempotence, YAML data, relationship links, disclosures, and Canvas generation are tested.
+
+## Stage 5: Horizon And Independent Analyst
+
+Implemented for the integration scope: Horizon source adapter and independent KOL Analyst graph path. The integration uses Finer canonical F0–F5 and implements KOL-specific F6 reviews, F7 timelines, and F8 per-signal settlements. Remaining extensions include portfolio-level follow-trade backtesting, explicit exchange/industry benchmark providers, and review actions for resolving symbol-free source posts into new signals.

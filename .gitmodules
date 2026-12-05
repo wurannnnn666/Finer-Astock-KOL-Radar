@@ -6,3 +6,6 @@
 	path = modules/Horizon
 	url = https://github.com/wurannnnn666/Horizon.git
 	branch = codex/local-kol-system
+[submodule "modules/Finer"]
+	path = modules/Finer
+	url = https://github.com/hongyuanzhou453/finer.git

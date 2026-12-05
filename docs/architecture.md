@@ -1,51 +1,48 @@
-# 架构说明
+# Architecture
 
-## 一句话
+## Data Flow
 
-TradingAgents-Astock 负责个股研究与 KOL 数据真相源，Horizon 负责信息流聚合，Obsidian 负责可重建知识库投影。
-
-## 数据流
-
-```text
-KOL 内容
-  -> TradingAgents KOL importer/extractor
-  -> SQLite truth source
-  -> TradingAgents social analyst
-  -> Streamlit KOL Radar UI
-  -> Obsidian KOL-Radar projection
-  -> Horizon kol source
+```mermaid
+flowchart LR
+    A[DouYin_Spider / CSV / JSONL] --> B[RawKolPost]
+    B --> C[Finer F1 ContentEnvelope]
+    C --> D[F2 EvidenceSpan + A-share anchors]
+    D --> E[F3 Intent]
+    E --> F[F4 Policy]
+    F --> G[F5 canonical TradeAction]
+    G --> H[(SQLite KOL truth source)]
+    H --> I[F6 review + F7 timelines + F8 settlement]
+    H --> J[TradingAgents social tools]
+    H --> K[Horizon KOL ContentItem]
+    H --> L[Obsidian projection]
 ```
 
-## 模块职责
+## Ownership
 
-### TradingAgents-Astock fork
+- `modules/Finer` supplies the pinned Finer schemas and deterministic F0–F5 canonical runner. The adapter creates a Finer `ContentEnvelope`, links source-text character ranges to `EvidenceSpan`, and persists the returned intent, policy, action, and evidence sidecars with the KOL signal.
+- `modules/TradingAgents-astock` owns A-share code/name resolution, importers, KOL SQLite storage, daily price binding, forward performance calculation, scoring, CLI, social tools, and Obsidian sync.
+- `modules/Horizon` reads confirmed `kol_signals` from SQLite and maps them to Horizon `ContentItem`. Its existing de-duplication, ranking, and digest pipeline remains in control.
+- SQLite is canonical. `OBSIDIAN_VAULT_PATH` selects the projection target. Re-running sync overwrites stable note paths.
 
-- 存储 KOL 原帖和结构化信号。
-- 解析 A 股代码、动作、周期、风险提示。
-- 提供 agent tools：
-  - `get_kol_summary`
-  - `get_kol_hotspots`
-  - `get_author_score`
-- 提供 Streamlit 可视化总控台。
-- 提供 Obsidian 同步出口。
+## Signal Lifecycle
 
-### Horizon fork
+1. F0 stores the raw post, publication time, collection time, URL, media path, content hash, author, and platform.
+2. F1 normalizes the post into a Finer content envelope. F2 anchors the observed stock code/name and action text to exact character spans.
+3. F3–F5 run with Finer's rule-based intent extractor and programmatic canonical runner. No model call is required for this path. If no canonical action is produced, trace IDs stay empty and the signal enters `pending_review`.
+4. The market binder calls the existing A-share `get_stock_data`. It records a daily-close snapshot and marks missing data explicitly. Forward closes produce 1/3/5/20-day outcomes and five-day drawdown.
+5. F6 review decisions append to `kol_signal_reviews`. F7 is presented as author and stock timelines through SQLite queries and Dataview. F8 stores settled per-signal returns and benchmark excess returns when benchmark inputs are available.
+6. Horizon exports only confirmed signals. Obsidian includes confirmed and pending records with status visible.
 
-- 新增 `kol` source type。
-- 从 TradingAgents KOL SQLite 读取信号。
-- 输出 Horizon 标准 `ContentItem`。
-- 让 KOL 内容和 GitHub/RSS/OpenBB 等信息源并列进入日报管线。
+## SQLite Tables
 
-### Obsidian
+- `raw_kol_posts` stores immutable source evidence and de-duplication keys.
+- `kol_signals` stores normalized signal fields, market snapshot, extractor version, and serialized Finer trace.
+- `kol_evidence_spans` stores Finer-compatible span IDs and character offsets.
+- `kol_signal_reviews` stores append-only reviewer decisions.
+- `kol_post_review_queue` stores posts with no confirmed A-share entity.
+- `kol_signal_performance` stores forward returns and drawdown metrics.
+- `author_scores` stores sample-gated composite scores. Under 10 matured five-day samples remains “观察中”.
 
-- 不是真相源。
-- 只做可重建投影。
-- 用双链、frontmatter、Dataview 组织作者、个股、信号、日报和复盘。
+## Review And Risk
 
-## 安全边界
-
-- 不提交 `.env`、Cookie、API Key。
-- 不自动荐股。
-- 不下单。
-- 所有 KOL 输出保留研究用途声明。
-
+Actions use the eight KOL enums. Unresolved entities and non-canonical Finer results are not exported as confirmed Horizon items. Notes, Agent summaries, and UI retain the research-only disclosure. No execution or order API exists in this integration.

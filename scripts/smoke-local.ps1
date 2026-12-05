@@ -1,6 +1,6 @@
 $ErrorActionPreference = "Stop"
 
-$repoRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+$repoRoot = Split-Path -Parent $PSScriptRoot
 $tradingAgentsRoot = Join-Path $repoRoot "modules\TradingAgents-astock"
 $horizonRoot = Join-Path $repoRoot "modules\Horizon"
 

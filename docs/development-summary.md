@@ -1,59 +1,31 @@
-# 二开操作总结
+# Development Summary
 
-## 目标
+## Integrated Sources
 
-把已有的 TradingAgents-Astock 和 Horizon fork 组合成一个属于用户自己的 A 股 KOL 信息雷达开源项目。
+- Finer submodule pinned at `a28dac7092e702e3c800bb634e010eeae6302d5e`.
+- TradingAgents-Astock submodule pinned at the integrated KOL implementation revision.
+- Horizon submodule pinned at the integrated KOL source revision.
+- DouYin_Spider and Obsidian remain local configured dependencies and are not vendored.
 
-## 已完成
+## Implemented KOL Path
 
-- 配置 Git 身份：`wurannnnn666 <3523035420@qq.com>`。
-- 创建并推送 TradingAgents-Astock 功能分支：
-  - `codex/kol-radar`
-  - `codex/local-kol-system`
-- 创建并推送 Horizon 功能分支：
-  - `codex/kol-radar`
-  - `codex/local-kol-system`
-- TradingAgents-Astock 新增 KOL 深模块：
-  - models
-  - storage
-  - importers
-  - extractors
-  - scoring
-  - aggregation
-  - service
-  - obsidian sync
-  - horizon source export
-- TradingAgents-Astock 新增 CLI：
-  - `tradingagents kol ingest`
-  - `tradingagents kol score`
-  - `tradingagents kol sync-obsidian`
-  - `tradingagents kol daily-run`
-- TradingAgents-Astock 新增 agent tools：
-  - `get_kol_summary`
-  - `get_kol_hotspots`
-  - `get_author_score`
-- TradingAgents-Astock 新增 Streamlit 本机总控台。
-- Horizon 新增 `kol` source type 与 `KolScraper`。
-- 新增本机 smoke 脚本和样例 KOL 数据。
-- 安装 GitHub CLI。
-- 创建 GitHub draft PR：
-  - <https://github.com/wurannnnn666/TradingAgents-astock/pull/1>
-  - <https://github.com/wurannnnn666/Horizon/pull/1>
+- CSV/JSONL normalization and DouYin_Spider recent-post adapter.
+- Keyword-based DouYin_Spider discovery with cross-query and SQLite URL deduplication, Spider-owned `.env` loading, and a Windows scheduled-task runner (15-minute default).
+- Optional media download and local faster-whisper ASR.
+- A-share code/name mapping through the TradingAgents mootdx registry.
+- Finer EvidenceSpan and deterministic F0–F5 canonical runner integration.
+- SQLite migrations for trace, evidence, reviews, review queue, snapshots, and performance.
+- A-share daily-close binding, forward returns, drawdown, transparent scoring, and review tools.
+- Confirmed-signal Agent/Horizon output, Obsidian projections, Dataview views, Templater files, and Canvas.
+- Independent `kol` Analyst in the graph, including report propagation to researchers, debate, trading, portfolio, CLI, Web, and PDF data paths.
+- Obsidian Daily frontmatter includes structured hotspot records for Dataview ranking, buy/add concentration, and risk concentration panels.
 
-## 验证
+## Verification
 
-- TradingAgents KOL/Web 测试：`12 passed`
-- Horizon KOL source 测试：`6 passed`
-- Streamlit 本机启动：`HTTP 200`
-- Streamlit 监听：`0.0.0.0:8501`
+- TradingAgents KOL, graph, and Web suite: 28 tests passed.
+- Horizon KOL source suite: 7 tests passed.
+- Finer KOL scorer, registry, API, and profile suite: 73 tests passed.
+- `compileall` passed for TradingAgents KOL modules, CLI, and Web.
+- Actual Vault projection rebuilt at `C:\Users\35230\Documents\Obsidian Vault\KOL-Radar` from the canonical SQLite database.
 
-## 当前公开展示
-
-本总项目作为开源入口，两个 fork 作为实现模块。用户访问本仓库即可理解：
-
-- 项目是什么。
-- 如何打开。
-- 两个 fork 分别做什么。
-- 本机数据流如何闭环。
-- 后续如何继续开发。
-
+Live DouYin_Spider search and market-provider access remain environment-dependent and were not exercised. The local author YAML contains only a disabled example without `sec_uid` / `profile_url`; keyword discovery does not require that author list. The current canonical DB contains two local smoke records without market snapshots; they are not live KOL observations.
