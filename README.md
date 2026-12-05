@@ -33,6 +33,8 @@ Finer-Astock-KOL-Radar/
 
 上游子模块分别保留原许可证。根项目 Apache-2.0，Finer 为 MIT，TradingAgents-Astock 与 Horizon 按各自仓库声明。
 
+新用户请从 [中文使用指南](docs/USER_GUIDE.zh-CN.md) 开始。指南覆盖子模块克隆、财经快讯日报、KOL 导入、DouYin_Spider、Obsidian 配置和常见问题。
+
 ## Windows 快速开始
 
 ```powershell
@@ -68,7 +70,7 @@ tradingagents kol sync-obsidian --full
 powershell -ExecutionPolicy Bypass -File .\scripts\start-finance-rss.ps1
 ```
 
-在 `modules/Horizon/data/config.example.json` 中已配置五个本机 RSS 源。首次运行将它复制为 `config.json`（或把 `财经快讯` 的五项合并到现有配置），启动 Horizon 后财经快讯会进入同一套去重、评分和日报，并可通过既有 Obsidian 输出浏览。上游健康状态：`http://127.0.0.1:8053/healthz?check=1`；停止服务：
+在 `modules/Horizon/data/config.example.json` 中已配置五个本机 RSS 源。首次运行将它复制为 `config.json`（或把 `财经快讯` 的五项合并到现有配置），启动 Horizon 后财经快讯会进入同一套去重、评分和日报。Horizon 日报默认保存在 `modules/Horizon/data/summaries/`；KOL 信号则由 SQLite 投影到 Obsidian。上游健康状态：`http://127.0.0.1:8053/healthz?check=1`；停止服务：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\stop-finance-rss.ps1

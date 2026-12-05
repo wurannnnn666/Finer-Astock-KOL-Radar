@@ -29,6 +29,6 @@
 - China Finance RSS Bridge upstream suite: 9 tests passed; Horizon RSS and finance-feed config tests passed.
 - Finer KOL scorer, registry, API, and profile suite: 73 tests passed.
 - `compileall` passed for TradingAgents KOL modules, CLI, and Web.
-- Actual Vault projection rebuilt at `C:\Users\35230\Documents\Obsidian Vault\KOL-Radar` from the canonical SQLite database.
+- Obsidian projection was rebuilt from the canonical SQLite database using the configured local Vault path.
 
 Live DouYin_Spider search and market-provider access remain environment-dependent and were not exercised. The local author YAML contains only a disabled example without `sec_uid` / `profile_url`; keyword discovery does not require that author list. The current canonical DB contains two local smoke records without market snapshots; they are not live KOL observations.
